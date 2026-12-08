@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebClip — Mini Video Editor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">W</span><span>WebClip</span><small>VIDEO EDITOR</small></div>
+    <div class="top-actions">
+      <button id="undoBtn" class="ghost" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+      <button id="redoBtn" class="ghost" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+      <button id="exportBtn" class="primary">Export video</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <aside class="sidebar">
+      <h2>Project</h2>
+      <label class="upload-card" for="videoInput"><span class="upload-icon">＋</span><b>Import video</b><small>MP4, WebM, MOV (browser-supported)</small></label>
+      <input id="videoInput" type="file" accept="video/*" hidden>
+      <label class="upload-card compact" for="audioInput"><span>♫</span><b>Add background audio</b><small>MP3, WAV, OGG</small></label>
+      <input id="audioInput" type="file" accept="audio/*" hidden>
+      <div class="side-section">
+        <h3>Clip settings</h3>
+        <label>Clip name<input id="clipName" value="My video" type="text"></label>
+        <div class="two">
+          <label>Start (sec)<input id="trimStart" type="number" min="0" step="0.1" value="0"></label>
+          <label>End (sec)<input id="trimEnd" type="number" min="0" step="0.1" value="0"></label>
+        </div>
+        <button id="applyTrim" class="wide">Apply trim range</button>
+      </div>
+      <div class="side-section">
+        <h3>Video effects</h3>
+        <label>Brightness <output id="brightVal">100%</output><input id="brightness" type="range" min="0" max="200" value="100"></label>
+        <label>Contrast <output id="contrastVal">100%</output><input id="contrast" type="range" min="0" max="200" value="100"></label>
+        <label>Grayscale <output id="grayVal">0%</output><input id="grayscale" type="range" min="0" max="100" value="0"></label>
+        <button id="resetEffects" class="wide subtle">Reset effects</button>
+      </div>
+      <div class="side-section">
+        <h3>Audio</h3>
+        <label>Video volume <output id="videoVolVal">100%</output><input id="videoVolume" type="range" min="0" max="100" value="100"></label>
+        <label>Music volume <output id="musicVolVal">35%</output><input id="musicVolume" type="range" min="0" max="100" value="35"></label>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-head"><div><span class="live-dot"></span><b>Preview</b><small id="statusText">Import a video to get started</small></div><span class="resolution">16:9 CANVAS</span></div>
+      <div class="preview-wrap">
+        <div class="preview-stage">
+          <video id="sourceVideo" playsinline></video>
+          <canvas id="previewCanvas" width="1280" height="720"></canvas>
+          <div id="emptyState"><div class="play-symbol">▶</div><b>Your preview appears here</b><span>Import a video from the left panel</span></div>
+        </div>
+      </div>
+      <div class="transport">
+        <div class="transport-buttons">
+          <button id="toStart" title="Go to start">|◀</button>
+          <button id="playBtn" class="play-button" title="Play">▶</button>
+          <button id="stopBtn" title="Stop">■</button>
+        </div>
+        <div class="time-readout"><span id="currentTime">00:00.0</span><span class="slash">/</span><span id="duration">00:00.0</span></div>
+        <input id="seekBar" type="range" min="0" max="100" value="0">
+      </div>
+
+      <section class="timeline-panel">
+        <div class="timeline-heading"><div><h2>Timeline</h2><span>Trim and split your clip</span></div><button id="splitBtn" class="outline" disabled>✂ Split at playhead</button></div>
+        <div class="timeline-ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span></div>
+        <div class="track-row"><div class="track-label">VIDEO</div><div class="track" id="videoTrack"><div id="clipBlock" class="clip-block"><span>▣</span><b id="timelineName">Video clip</b><small id="clipDuration">0.0s</small></div><div id="playhead" class="playhead"></div></div></div>
+        <div class="track-row"><div class="track-label">TEXT</div><div class="track" id="textTrack"><div id="textBlock" class="text-block">T&nbsp; Text overlay</div></div></div>
+        <div class="track-row"><div class="track-label">AUDIO</div><div class="track" id="audioTrack"><div id="audioBlock" class="audio-block">♫ Background audio</div></div></div>
+        <div class="timeline-help">Click a track to seek. Split creates editable segments; trim controls set the export range.</div>
+      </section>
+    </section>
+
+    <aside class="inspector">
+      <div class="inspector-tabs"><b>Inspector</b><span>PROPERTIES</span></div>
+      <section class="side-section">
+        <h3>Text overlay</h3>
+        <label>Text<input id="overlayText" type="text" placeholder="Type your title here"></label>
+        <label>Font family<select id="fontFamily"><option>Arial</option><option>Georgia</option><option>Verdana</option><option>Tahoma</option><option>Courier New</option></select></label>
+        <label>Font size <output id="fontSizeVal">48px</output><input id="fontSize" type="range" min="16" max="120" value="48"></label>
+        <label>Text color<input id="fontColor" type="color" value="#ffffff"></label>
+        <label>Horizontal position <output id="posXVal">50%</output><input id="posX" type="range" min="0" max="100" value="50"></label>
+        <label>Vertical position <output id="posYVal">82%</output><input id="posY" type="range" min="0" max="100" value="82"></label>
+        <label class="check"><input id="shadowText" type="checkbox" checked> Add text shadow</label>
+        <button id="clearText" class="wide subtle">Remove text overlay</button>
+      </section>
+      <section class="side-section split-info">
+        <h3>Clip segments</h3><p id="segmentsInfo">No segments yet. Split the clip at the playhead to create segments.</p>
+        <div id="segmentsList"></div>
+      </section>
+      <div class="tip"><b>Tip</b><p>Use the timeline to position the playhead. Your preview updates with filters and text as you edit.</p></div>
+    </aside>
+  </main>
+  <audio id="musicAudio" loop></audio>
+  <div id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
